@@ -28,6 +28,25 @@ class DisasterAreaIn(BaseModel):
     name: str
     disaster_id: int = Field(..., description="disasters.id")
     area: str = Field(..., description="Polygon geometry as WKT, e.g. 'POLYGON((...))'")
+    # Provenance. kind distinguishes a real (observed_flood) from a simulated
+    # (simulated_flood) area; simulated areas are drawn but excluded from all
+    # operational logic. None keeps the legacy "untimed manual report" behaviour.
+    kind: Literal["observed_flood", "simulated_flood"] | None = Field(
+        default=None, description="observed_flood (real) or simulated_flood (scenario)."
+    )
+    source: str | None = Field(default=None, max_length=255, description="Provider/model, e.g. 'FloodLab Rapid 0.1 (scenario)'.")
+    product: str | None = Field(default=None, max_length=128, description="Product/run id, e.g. the FloodLab job id.")
+    observed_at: datetime | None = Field(default=None, description="Scenario/acquisition start (ISO 8601 with Z or offset).")
+    valid_until: datetime | None = Field(default=None, description="End of the window this area counts for.")
+
+    @field_validator("observed_at", "valid_until", mode="before")
+    @classmethod
+    def _aware(cls, value):
+        if value is None:
+            return None
+        if isinstance(value, str):
+            value = datetime.fromisoformat(value)
+        return _require_aware(value, "observed_at/valid_until")
 
 
 class DisasterAreaOut(BaseModel):

@@ -22,6 +22,7 @@ from models import (
     DisasterArea,
     FieldReport,
     Road,
+    operational_areas,
 )
 from service.ingestion_flood import _require_aware, valid_at
 
@@ -46,7 +47,8 @@ def road_statuses(
     """Classify roads in one query. With no scope supplied, use every road."""
     _require_aware(at, "at")
 
-    water = exists().where(func.ST_Intersects(DisasterArea.area, Road.geom))
+    # Simulated scenarios never close a road: restrict the water test to real areas.
+    water = exists().where(operational_areas(), func.ST_Intersects(DisasterArea.area, Road.geom))
     current_water = water.where(valid_at(DisasterArea, at))
     untimed_water = water.where(DisasterArea.observed_at.is_(None))
 

@@ -16,7 +16,16 @@ from sqlalchemy.orm import Session
 
 from database import get_session
 from models import (
-    SRID, AnalysisCoverage, Disaster, DisasterArea, EvacuationPoint, FieldReport, Road, Settlement,
+    AREA_KIND_SIMULATED_FLOOD,
+    SRID,
+    AnalysisCoverage,
+    Disaster,
+    DisasterArea,
+    EvacuationPoint,
+    FieldReport,
+    Road,
+    Settlement,
+    operational_areas,
 )
 from service.ingestion_flood import _require_aware, valid_at
 from services.road_status import BBox, SegmentStatus, road_statuses
@@ -63,25 +72,33 @@ def live_map(
         return geom.op("&&")(envelope) if envelope is not None else true()
 
     def touches_water(geom):
-        return exists().where(active, func.ST_Intersects(DisasterArea.area, geom))
+        # Danger (evac points, settlements) follows only real floods, never a scenario.
+        return exists().where(operational_areas(), active, func.ST_Intersects(DisasterArea.area, geom))
 
     features = []
 
+    # Both real and simulated areas are drawn; the "simulated" flag lets the UI
+    # badge a scenario and the pipeline exclusions keep it out of operations.
     areas = session.execute(
         select(
             DisasterArea.id, DisasterArea.name, Disaster.id, Disaster.name,
-            DisasterArea.observed_at, func.ST_AsGeoJSON(DisasterArea.area),
+            DisasterArea.observed_at, DisasterArea.kind, DisasterArea.source,
+            func.ST_AsGeoJSON(DisasterArea.area),
         )
         .join(Disaster, DisasterArea.disaster_id == Disaster.id)
         .where(active, in_view(DisasterArea.area))
         .order_by(DisasterArea.id)
     ).all()
-    for area_id, area_name, dis_id, dis_name, observed_at, geom in areas:
+    simulated_areas = 0
+    for area_id, area_name, dis_id, dis_name, observed_at, area_kind, area_source, geom in areas:
+        simulated = area_kind == AREA_KIND_SIMULATED_FLOOD
+        simulated_areas += simulated
         features.append(_feature(geom, {
             "kind": "disaster_area", "id": area_id, "name": area_name,
             "disaster_id": dis_id, "disaster_name": dis_name,
             "since": observed_at.isoformat() if observed_at is not None else None,
             "untimed": observed_at is None,
+            "simulated": simulated, "area_kind": area_kind, "source": area_source,
         }))
 
     roads = session.execute(
@@ -154,7 +171,8 @@ def live_map(
         "summary": {
             "at": moment.isoformat().replace("+00:00", "Z"),
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "disaster_areas": len(areas),
+            "disaster_areas": len(areas) - simulated_areas,  # real floods only
+            "simulated_areas": simulated_areas,
             "roads_flooded": counts["closed"],
             "roads_total": len(roads),
             "roads_by_status": counts,

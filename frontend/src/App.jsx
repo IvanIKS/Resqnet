@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import AuthForm from './components/AuthForm'
+import FloodScenarioPanel from './components/FloodScenarioPanel'
 import MapView from './components/MapView'
 import './style.css'
 import './App.css'
 
 function AppContent() {
   const { user, logout } = useAuth()
+  const [selectedPoint, setSelectedPoint] = useState(null)
   const [showAuth, setShowAuth] = useState(false)
+  // Bumped after a scenario is pushed so MapView re-fetches /api/map/live.
+  const [mapRefresh, setMapRefresh] = useState(0)
 
   return (
     <main className="map-wrapper">
@@ -30,7 +34,9 @@ function AppContent() {
         </button>
       )}
 
-      <MapView />
+      <MapView selectedPoint={selectedPoint} onSelectPoint={setSelectedPoint} refreshKey={mapRefresh} />
+
+      <FloodScenarioPanel selectedPoint={selectedPoint} onPushed={() => setMapRefresh((n) => n + 1)} />
 
       {showAuth && !user && (
         <div className="auth-modal-backdrop">

@@ -43,8 +43,10 @@ class Disaster(Base):
     disaster_type: Mapped[int] = mapped_column(Integer, ForeignKey('disaster_types.id'))
 
 
-# disaster_areas.kind of the polygons written by service.ingestion_flood.
-AREA_KIND_OBSERVED_FLOOD = 'observed_flood'  # satellite delineation, e.g. EMS observedEventA
+# disaster_areas.kind, the provenance of a polygon.
+AREA_KIND_OBSERVED_FLOOD = 'observed_flood'  # real: satellite delineation, e.g. EMS observedEventA
+AREA_KIND_SIMULATED_FLOOD = 'simulated_flood'  # not observed: a FloodLab Rapid scenario / what-if
+AREA_KINDS = (AREA_KIND_OBSERVED_FLOOD, AREA_KIND_SIMULATED_FLOOD)
 
 
 class DisasterArea(Base):
@@ -70,6 +72,15 @@ class DisasterArea(Base):
     valid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # When the row was written to this database.
     ingested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+# Simulated floods are drawn on the map but must never drive operational logic
+# (road closures, evacuation danger, people affected). Every operational query
+# over disaster_areas ANDs this in so a hypothetical scenario cannot be mistaken
+# for an observed flood. IS DISTINCT FROM keeps NULL-kind (manual/legacy) rows.
+def operational_areas():
+    """Predicate selecting only real disaster areas, excluding simulated ones."""
+    return DisasterArea.kind.is_distinct_from(AREA_KIND_SIMULATED_FLOOD)
 
 
 # Coverage kinds. Neither is flood: they say where a missing flood polygon
