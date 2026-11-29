@@ -326,8 +326,8 @@
 }
 
 .route-card {
-  top: 84px;
-  left: 56px;
+  left: 12px;
+  bottom: 84px;
   width: 280px;
   padding: 0.75rem 0.9rem;
   border-radius: 10px;

@@ -298,6 +298,14 @@ export default function MapView() {
             style={featureStyle}
             pointToLayer={pointToLayer}
             onEachFeature={onEachFeature}
+            eventHandlers={{
+              // Clicking a road or water zone still starts a route from that spot.
+              click: (e) => {
+                if (e.layer.feature?.geometry?.type !== 'Point') {
+                  handleClick({ lat: e.latlng.lat, lon: e.latlng.lng })
+                }
+              },
+            }}
           />
         )}
         {routeFeatures && routeFeatures.length > 0 && (
