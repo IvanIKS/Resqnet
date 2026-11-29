@@ -17,7 +17,8 @@ const ROAD_STYLES = {
 
 const ROUTE_STYLES = {
   closed: { color: '#d7263d', weight: 7, opacity: 1 },
-  mapped_option: { color: '#1b7f3b', weight: 7, opacity: 1 },
+  // Dark charcoal: a drawn route never looks "safe" (unknown != safe).
+  mapped_option: { color: '#2b2f36', weight: 7, opacity: 1 },
   unknown: { color: '#e0a800', weight: 7, opacity: 1, dashArray: '10 6' },
 }
 
@@ -27,8 +28,13 @@ const ROUTE_STATUS_LABELS = {
   unknown: 'Немає даних',
 }
 
+// Dark blue water (CEMS observed flood); stays distinct from the charcoal route line.
+const WATER_STYLE = { color: '#1e3a8a', weight: 1, fillColor: '#1d4ed8', fillOpacity: 0.4 }
+
+const EVACUATION_POINT_COLOR = '#2563eb'
+
 const VERDICT_COLORS = {
-  authenticated: '#1b7f3b',
+  authenticated: '#111827',
   rejected: '#d7263d',
 }
 
@@ -52,7 +58,7 @@ function formatDistance(meters) {
 function featureStyle(feature) {
   const p = feature.properties
   if (p.kind === 'disaster_area') {
-    return { color: '#1f6fd1', weight: 1, fillColor: '#3b8ff0', fillOpacity: 0.35 }
+    return WATER_STYLE
   }
   if (p.kind === 'settlement') {
     return { color: '#6b4fa3', weight: 1, fillOpacity: 0.05, dashArray: '2 4' }
@@ -64,7 +70,7 @@ function featureStyle(feature) {
 function pointToLayer(feature, latlng) {
   const p = feature.properties
   if (p.kind === 'evacuation_point') {
-    const color = p.in_danger ? '#d7263d' : '#1b7f3b'
+    const color = p.in_danger ? '#d7263d' : EVACUATION_POINT_COLOR
     return L.circleMarker(latlng, { radius: 9, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 })
   }
   const color = VERDICT_COLORS[p.osnma_verdict] || '#8a8f98'
@@ -196,15 +202,18 @@ function Legend() {
       <div>{line(ROAD_STYLES.closed)} Затоплено</div>
       <div>{line(ROAD_STYLES.mapped_option)} Не перевірено</div>
       <div>{line(ROAD_STYLES.unknown)} Немає даних</div>
+      <div>{line(ROUTE_STYLES.mapped_option)} Маршрут: не перевірено</div>
+      <div>{line(ROUTE_STYLES.unknown)} Маршрут: немає даних</div>
       <div>
         <svg width="28" height="14" aria-hidden="true">
-          <rect x="2" y="1" width="24" height="12" fill="#3b8ff0" fillOpacity="0.45" stroke="#1f6fd1" />
+          <rect x="2" y="1" width="24" height="12" fill={WATER_STYLE.fillColor}
+            fillOpacity={WATER_STYLE.fillOpacity} stroke={WATER_STYLE.color} />
         </svg>{' '}
         Вода (CEMS)
       </div>
-      <div>{dot('#1b7f3b', 6)} Пункт евакуації</div>
+      <div>{dot(EVACUATION_POINT_COLOR, 6)} Пункт евакуації</div>
       <div>{dot('#d7263d', 6)} Пункт у зоні води</div>
-      <div>{dot('#1b7f3b', 4)} Звіт: OSNMA автентифіковано</div>
+      <div>{dot(VERDICT_COLORS.authenticated, 4)} Звіт: OSNMA автентифіковано</div>
       <div>{dot('#d7263d', 4)} Звіт: OSNMA відхилено</div>
       <div>{dot('#8a8f98', 4)} Звіт: не перевірено</div>
     </aside>
