@@ -97,6 +97,8 @@ function onEachFeature(feature, layer) {
 
 function bboxOf(map) {
   const b = map.getBounds()
+  // A map that has not been laid out yet has zero-size bounds, which the API rejects.
+  if (b.getWest() >= b.getEast() || b.getSouth() >= b.getNorth()) return null
   return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(5)).join(',')
 }
 
@@ -105,14 +107,21 @@ function MapEvents({ onViewChange, onClick }) {
   const map = useMapEvents({
     moveend() {
       clearTimeout(timer.current)
-      timer.current = setTimeout(() => onViewChange(bboxOf(map)), REFRESH_DELAY_MS)
+      timer.current = setTimeout(() => {
+        const bbox = bboxOf(map)
+        if (bbox) onViewChange(bbox)
+      }, REFRESH_DELAY_MS)
+    },
+    resize() {
+      map.fire('moveend')
     },
     click(e) {
       onClick({ lat: e.latlng.lat, lon: e.latlng.lng })
     },
   })
   useEffect(() => {
-    onViewChange(bboxOf(map))
+    const bbox = bboxOf(map)
+    if (bbox) onViewChange(bbox)
     return () => clearTimeout(timer.current)
   }, [map, onViewChange])
   return null
