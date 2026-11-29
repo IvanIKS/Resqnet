@@ -23,7 +23,7 @@ Field reports + Galileo OSNMA check    ──┘                                
 | People estimate | `GET /api/disasters/{id}/people-estimate`, area-weighted settlement population | `backend/services/people_estimate.py` |
 | Field reports | `POST /api/reports` with a raw Galileo navigation recording, verified with OSNMA before it may close a road | `backend/services/osnma.py`, `backend/api/field_report.py` |
 | Frontend | React 18, Vite, react-leaflet; live layers, legend, route card | `frontend/src/components/MapView.jsx` |
-| Flood simulation (research branch) | SWE / SFINCS-based forecast, kept as a separate service | branch `feat/floodlab-integration` |
+| FloodLab Rapid (research branch) | Terrain-based Priority-Flood scenario (GloFAS, ERA5, JRC), separate service, not in the demo | branches `flood_simulation`, `feat/floodlab-integration` |
 
 ## Key decisions
 
@@ -46,8 +46,7 @@ Field reports + Galileo OSNMA check    ──┘                                
 4. Galan A., Fernandez-Hernandez I., Cucchi L., Seco-Granados G. OSNMAlib: An Open Python Library for Galileo OSNMA. 2022 10th Workshop on Satellite Navigation Technology (NAVITEC). Library: https://github.com/Algafix/OSNMA
 5. Boeing G. OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street networks. Computers, Environment and Urban Systems, 65, 126–139, 2017. https://doi.org/10.1016/j.compenvurbsys.2017.05.004
 6. Dijkstra E. W. A note on two problems in connexion with graphs. Numerische Mathematik, 1, 269–271, 1959. https://doi.org/10.1007/BF01386390
-7. Leijnse T., van Ormondt M., Nederhoff K., van Dongeren A. Modeling compound flooding in coastal systems using a computationally efficient reduced-physics solver: Including fluvial, pluvial, tidal, wind- and wave-driven processes (SFINCS). Coastal Engineering, 163, 103796, 2021. https://doi.org/10.1016/j.coastaleng.2020.103796
-8. Bates P. D., De Roo A. P. J. A simple raster-based model for flood inundation simulation (LISFLOOD-FP). Journal of Hydrology, 236(1–2), 54–77, 2000. https://doi.org/10.1016/S0022-1694(00)00278-X
+7. Barnes R., Lehman C., Mulla D. Priority-Flood: An optimal depression-filling and watershed-labeling algorithm for digital elevation models. Computers & Geosciences, 62, 117–127, 2014. https://doi.org/10.1016/j.cageo.2013.04.024
 
 ## Run
 
