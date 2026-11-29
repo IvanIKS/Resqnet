@@ -129,8 +129,8 @@ def test_only_authenticated_reports_close_a_road(postgis_client):
 def test_authenticated_passable_report_does_not_open_a_flooded_road(postgis_client):
     client = postgis_client
     road_id = add_road()
-    d = client.post("/disaster", json={"name": "Flood", "disaster_type": 1, "creation_time": "2026-03-09T10:00:00"})
-    area = client.post("/disasterArea", json={"name": "water", "disaster_id": d.json()["id"], "area": WATER})
+    d = client.post("/api/disaster", json={"name": "Flood", "disaster_type": 1, "creation_time": "2026-03-09T10:00:00"})
+    area = client.post("/api/disasterArea", json={"name": "water", "disaster_id": d.json()["id"], "area": WATER})
     with SessionLocal() as s:
         row = s.get(DisasterArea, area.json()["id"])
         row.observed_at = datetime(2026, 3, 9, 12, tzinfo=timezone.utc)

@@ -14,7 +14,7 @@ from models import SRID, Disaster, DisasterArea, DisasterType
 from services.alarm import AlarmService
 from services.registry import get_alarm_service
 
-router = APIRouter(tags=["disaster"])
+router = APIRouter(prefix="/api", tags=["disaster"])
 
 
 @router.post("/disaster", response_model=DisasterOut, status_code=201)

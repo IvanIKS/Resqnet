@@ -11,7 +11,7 @@ from api.schemas import EvacuationPointIn, EvacuationPointOut
 from database import get_session
 from models import SRID, EvacuationPoint
 
-router = APIRouter(tags=["evacuation-point"])
+router = APIRouter(prefix="/api", tags=["evacuation-point"])
 
 
 @router.post("/evacuation-point", response_model=EvacuationPointOut, status_code=201)

@@ -28,7 +28,7 @@ One SQL query classifies every road; the live map and the route use the same fun
    - nearest dry evacuation point → `evacuation_point_fallback`;
    - otherwise the nearest road end outside water → `candidate_fallback` (both coordinates may be `null`).
 
-## Response (`POST /evacuation-route`, body `{lat, lon, at?}`; `at` must carry `Z` or an offset)
+## Response (`POST /api/evacuation-route`, body `{lat, lon, at?}`; `at` must carry `Z` or an offset)
 `status`, `at`, `route_status`, `reason`, `limiting_segment_ids`, `start_in_flood`, `road_ids`, `distance_meters`, `target_point`, `candidate_lat/lon`, `detail`, and `route`: a GeoJSON FeatureCollection with one feature per segment, `properties = {id, route_status, reason}`. Colour the line per segment and use the top-level `route_status` for the badge. `in_disaster_area` is kept as an alias of `start_in_flood`.
 
 ## Performance

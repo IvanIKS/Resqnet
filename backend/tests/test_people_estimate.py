@@ -20,13 +20,13 @@ def add_village(population=1000, wkt=VILLAGE, name="Village"):
 
 
 def new_disaster(postgis_client, when="2020-06-23T10:00:00"):
-    r = postgis_client.post("/disaster", json={"name": "Flood", "disaster_type": 1, "creation_time": when})
+    r = postgis_client.post("/api/disaster", json={"name": "Flood", "disaster_type": 1, "creation_time": when})
     assert r.status_code == 201, r.text
     return r.json()["id"]
 
 
 def add_zone(postgis_client, disaster_id, wkt, name="zone"):
-    r = postgis_client.post("/disasterArea", json={"name": name, "disaster_id": disaster_id, "area": wkt})
+    r = postgis_client.post("/api/disasterArea", json={"name": name, "disaster_id": disaster_id, "area": wkt})
     assert r.status_code == 201, r.text
     return r.json()["id"]
 

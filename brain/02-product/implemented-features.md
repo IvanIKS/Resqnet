@@ -6,7 +6,7 @@
   - PBKDF2-HMAC-SHA256 password hashing and HS256 JWT tokens.
   - `get_current_user` and `require_role` dependencies (`dispatcher`, `mobile_user`).
 - **Evacuation Routing** (`backend/api/evacuation_route.py`, `backend/services/evacuation.py`):
-  - `POST /evacuation-route` accepting `{ lat, lon, at? }`.
+  - `POST /api/evacuation-route` accepting `{ lat, lon, at? }`.
   - Two-pass Dijkstra over the cached `Road` graph: `mapped_option` first, then `unknown`, never `closed`; the route is rated by its weakest segment. See [`evacuation-routing.md`](../03-architecture/evacuation-routing.md).
 - **Road status at a moment** (`backend/services/road_status.py`): `closed` / `mapped_option` / `unknown` with a reason, shared by the live map and the route.
 - **Field reports with Galileo OSNMA** (`backend/api/field_report.py`, `backend/services/osnma.py`): `POST/GET /api/reports`; OSNMAlib v3.2.5 checks a recorded Galileo sample (`ublox_authentic` / `forged`). Shown on the live map as `field_report`; only an authenticated `blocked`/`flooded` report closes its road (`reason = field_report`).
