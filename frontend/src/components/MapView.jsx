@@ -133,13 +133,13 @@ function MapEvents({ onViewChange, onClick }) {
   return null
 }
 
-// Real observed floods are solid blue; simulated scenarios are a dashed amber
-// outline so a dispatcher can never mistake a what-if for an observation.
+// Real observed floods are solid blue; simulated scenarios are a dashed deep
+// blue outline so a dispatcher can never mistake a what-if for an observation.
 function styleFeature(feature) {
   const p = feature.properties || {}
   if (p.kind === 'disaster_area') {
     return p.simulated
-      ? { color: '#f0a028', weight: 2, dashArray: '6 4', fillColor: '#f0a028', fillOpacity: 0.18 }
+      ? { color: '#1e3a8a', weight: 2, dashArray: '6 4', fillColor: '#1e3a8a', fillOpacity: 0.18 }
       : { color: '#2b6cff', weight: 1, fillColor: '#3b82f6', fillOpacity: 0.35 }
   }
   if (p.kind === 'road') {
