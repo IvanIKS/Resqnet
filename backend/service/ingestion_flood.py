@@ -649,7 +649,7 @@ def observations_valid_at(session, at: datetime, disaster_id: int | None = None)
     A past ``at`` replays the flood (EMSR444 AOI02: 2020-06-26T12:00Z); now
     gives the live state. Whatever is not returned is unknown at ``at``: not
     observed yet, expired, or without an observation time (such as areas from
-    POST /disasterArea, which sets no times), and never dry. Ground may be
+    POST /api/disasterArea, which sets no times), and never dry. Ground may be
     read as "observed dry" only inside a returned analysis_extent and outside
     every returned flood and not_analysed area, and only as of that extent's
     observed_at, never as "open now".

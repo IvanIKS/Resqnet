@@ -28,9 +28,9 @@ def add_roads_and_village():
 
 
 def flood(client, when="2020-06-23T10:00:00", *, timed=False):
-    d = client.post("/disaster", json={"name": "Flood EMSR444", "disaster_type": 1, "creation_time": when})
+    d = client.post("/api/disaster", json={"name": "Flood EMSR444", "disaster_type": 1, "creation_time": when})
     assert d.status_code == 201, d.text
-    a = client.post("/disasterArea", json={"name": "water", "disaster_id": d.json()["id"], "area": WATER})
+    a = client.post("/api/disasterArea", json={"name": "water", "disaster_id": d.json()["id"], "area": WATER})
     assert a.status_code == 201, a.text
     if timed:
         with SessionLocal() as s:
@@ -45,7 +45,7 @@ def by_kind(body, kind):
 
 
 def test_seed_runs_on_startup_so_disasters_can_be_created(postgis_client):
-    r = postgis_client.post("/disaster", json={"name": "x", "disaster_type": 1})
+    r = postgis_client.post("/api/disaster", json={"name": "x", "disaster_type": 1})
     assert r.status_code == 201, r.text
 
 
@@ -62,8 +62,8 @@ def test_flooded_road_village_and_evacuation_point(postgis_client):
     client = postgis_client
     add_roads_and_village()
     flood(client)
-    client.post("/evacuation-point", json={"name": "school", "geom": "POINT(26.05 48.25)"})
-    client.post("/evacuation-point", json={"name": "stadium", "geom": "POINT(27.5 49.5)"})
+    client.post("/api/evacuation-point", json={"name": "school", "geom": "POINT(26.05 48.25)"})
+    client.post("/api/evacuation-point", json={"name": "stadium", "geom": "POINT(27.5 49.5)"})
 
     body = client.get("/api/map/live").json()
     areas = by_kind(body, "disaster_area")
@@ -135,8 +135,8 @@ def test_route_and_map_share_evidence_on_replay(postgis_client):
         next_id = next_road.id
         s.commit()
 
-    assert client.post("/evacuation-point", json={"name": "School", "geom": "POINT(26.3 48.25)"}).status_code == 201
-    route_response = client.post("/evacuation-route", json={"lat": 48.25, "lon": 25.97, "at": REPLAY})
+    assert client.post("/api/evacuation-point", json={"name": "School", "geom": "POINT(26.3 48.25)"}).status_code == 201
+    route_response = client.post("/api/evacuation-route", json={"lat": 48.25, "lon": 25.97, "at": REPLAY})
     assert route_response.status_code == 200, route_response.text
     route = route_response.json()
     map_body = client.get("/api/map/live", params={"at": REPLAY}).json()
@@ -151,7 +151,7 @@ def test_route_and_map_share_evidence_on_replay(postgis_client):
         props = segment["properties"]
         assert props == {key: map_roads[props["id"]][key] for key in props}
 
-    expired = client.post("/evacuation-route", json={
+    expired = client.post("/api/evacuation-route", json={
         "lat": 48.25, "lon": 25.97, "at": EXPIRES.isoformat(),
     }).json()
     assert expired["road_ids"] == route["road_ids"]
@@ -165,10 +165,10 @@ def test_route_never_targets_an_evacuation_point_in_water(postgis_client):
     add_roads_and_village()
     flood(client)  # untimed manual report: WATER covers 26.00-26.10, 48.20-48.30
     # Inside the water polygon. Before the fix the no-route branch still offered it as the target.
-    assert client.post("/evacuation-point", json={"name": "Wet school", "geom": "POINT(26.09 48.29)"}).status_code == 201
+    assert client.post("/api/evacuation-point", json={"name": "Wet school", "geom": "POINT(26.09 48.29)"}).status_code == 201
     map_body = client.get("/api/map/live").json()
     assert [p["properties"]["in_danger"] for p in by_kind(map_body, "evacuation_point")] == [True]
-    route = client.post("/evacuation-route", json={"lat": 48.6, "lon": 26.6}).json()
+    route = client.post("/api/evacuation-route", json={"lat": 48.6, "lon": 26.6}).json()
     assert route["status"] == "candidate_fallback" and route["target_point"] is None
     assert route["route"] is None and route["route_status"] == "unknown"
 

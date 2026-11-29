@@ -55,7 +55,7 @@ class DisasterArea(Base):
     area: Mapped[object] = mapped_column(Geometry(geometry_type='POLYGON', srid=SRID))
     # Observation metadata, set by service.ingestion_flood. Rows are only ever
     # appended, never updated, so the history of what was observed stays. All
-    # nullable: rows from POST /disasterArea and rows from before these columns
+    # nullable: rows from POST /api/disasterArea and rows from before these columns
     # have none of them, and such rows never count as current.
     kind: Mapped[str | None] = mapped_column(String(32), nullable=True)  # AREA_KIND_*
     # Acquisition time of the image the polygon was mapped from, not the load

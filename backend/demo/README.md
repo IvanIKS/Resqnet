@@ -66,7 +66,7 @@ $env:DATABASE_URL = 'postgresql+psycopg2://resqnet:resqnet@localhost:5432/resqne
 ```
 
 Fetch `GET /api/map/live` with the fixture's `at` and `bbox`. Send the same `at`
-and the fixture's click `lat` and `lon` to `POST /evacuation-route`.
+and the fixture's click `lat` and `lon` to `POST /api/evacuation-route`.
 
 For Compose, run this from the repository root to override the backend URL.
 

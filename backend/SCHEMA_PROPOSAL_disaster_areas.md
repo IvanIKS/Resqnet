@@ -51,7 +51,7 @@ Rules for consumers (map, routing, road status):
 
 - Ground is "observed dry" at T only inside a returned `analysis_extent` and outside every returned flood and `not_analysed` area. Even then it is "dry as of `observed_at`", not "open now".
 - Everything else is unknown, never safe. That includes ground under rows that are stale or have no time.
-- `POST /disasterArea` sets no times yet, so its rows are never returned. Do not read their area as dry.
+- `POST /api/disasterArea` sets no times yet, so its rows are never returned. Do not read their area as dry.
 
 ## Tables
 
@@ -61,7 +61,7 @@ Every row is a flooded or affected area. The geometry stays `POLYGON`: a MultiPo
 
 | column | type | meaning |
 |---|---|---|
-| `kind` | `varchar(32)` | `observed_flood` (EMS `observedEventA`). NULL on rows from `POST /disasterArea` and on rows from before the column existed |
+| `kind` | `varchar(32)` | `observed_flood` (EMS `observedEventA`). NULL on rows from `POST /api/disasterArea` and on rows from before the column existed |
 | `observed_at` | `timestamptz` | acquisition time of the image (EMSR `source.dbf`: `src_date` + `source_tm`). NULL = unknown |
 | `source` | `varchar(255)` | provider and image, e.g. `CEMS EMSR444 AOI02: SPOT-6-7 (6 m, Post-event)` |
 | `product` | `varchar(128)` | product id from the zip name, e.g. `EMSR444_AOI02_DEL_PRODUCT_r1_RTP01_v1` |

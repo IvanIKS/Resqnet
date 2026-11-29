@@ -7,7 +7,7 @@ from api.schemas import EvacuationPointOut, EvacuationRouteIn, EvacuationRouteOu
 from database import get_session
 from services.evacuation import get_evacuation_route
 
-router = APIRouter(tags=["evacuation-route"])
+router = APIRouter(prefix="/api", tags=["evacuation-route"])
 
 
 @router.post("/evacuation-route", response_model=EvacuationRouteOut)

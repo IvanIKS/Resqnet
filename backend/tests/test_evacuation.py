@@ -126,7 +126,7 @@ def test_route_exception_returns_unknown_and_no_geometry(route_setup, monkeypatc
 
 
 def test_route_api_rejects_naive_at(client):
-    response = client.post("/evacuation-route", json={"lat": 50.45, "lon": 30.52, "at": "2020-06-27T00:00:00"})
+    response = client.post("/api/evacuation-route", json={"lat": 50.45, "lon": 30.52, "at": "2020-06-27T00:00:00"})
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "at"]
 
