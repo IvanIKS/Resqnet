@@ -311,7 +311,7 @@
 
 .map-legend {
   right: 12px;
-  bottom: 56px;
+  bottom: 84px;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
