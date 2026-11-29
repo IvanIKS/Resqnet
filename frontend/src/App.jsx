@@ -7,7 +7,6 @@ import './App.css'
 
 function AppContent() {
   const { user, logout } = useAuth()
-  const [selectedPoint, setSelectedPoint] = useState(null)
   const [showAuth, setShowAuth] = useState(false)
 
   return (
@@ -31,7 +30,7 @@ function AppContent() {
         </button>
       )}
 
-      <MapView selectedPoint={selectedPoint} onSelectPoint={setSelectedPoint} />
+      <MapView />
 
       {showAuth && !user && (
         <div className="auth-modal-backdrop">

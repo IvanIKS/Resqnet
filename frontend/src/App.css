@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 * {
   box-sizing: border-box;
   font-family: var(--font-mono);
@@ -273,4 +272,130 @@
 .map-container {
   height: 100%;
   width: 100%;
+}
+
+.replay-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  max-width: calc(100vw - 260px);
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  background: #1d2330;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.4);
+}
+
+.replay-error {
+  color: #ff9aa5;
+}
+
+.map-legend,
+.route-card,
+.map-footer {
+  position: absolute;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1d2330;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.3);
+  font-size: 0.78rem;
+}
+
+.map-legend {
+  right: 12px;
+  bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+}
+
+.map-legend div {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.route-card {
+  top: 84px;
+  left: 56px;
+  width: 280px;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+}
+
+.route-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.route-card-close {
+  border: none;
+  background: none;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+}
+
+.route-card-start,
+.route-card-detail {
+  margin: 0.4rem 0 0;
+  color: #4a5160;
+}
+
+.route-card-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 0.75rem;
+  margin: 0.6rem 0 0;
+}
+
+.route-card-grid dt {
+  color: #4a5160;
+}
+
+.route-card-grid dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.route-badge {
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  color: #fff;
+}
+
+.route-badge-closed {
+  background: #d7263d;
+}
+
+.route-badge-mapped_option {
+  background: #7a7f87;
+}
+
+.route-badge-unknown {
+  background: #b38600;
+}
+
+.map-footer {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0.4rem 0.9rem;
+  border-width: 1px 0 0;
 }
