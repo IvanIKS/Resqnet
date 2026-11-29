@@ -1,8 +1,8 @@
 """Live map for the dispatcher UI.
 
 One GeoJSON FeatureCollection with everything the map needs: disaster areas,
-roads with their status, evacuation points, settlements and field reports
-with their Galileo OSNMA verdict, plus a summary block for the dashboard. ``at`` replays the situation at a
+roads (flagged when they cross water), evacuation points and settlements,
+plus a summary block for the dashboard. ``at`` replays the situation at a
 given moment, which is how the demo scrubs through a flood in time.
 """
 
