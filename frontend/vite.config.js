@@ -7,6 +7,9 @@ export default defineConfig({
   server: {
     host: true, // listen on 0.0.0.0 so it works inside a container
     port: 5173,
+    // Hosts allowed to reach the dev server (Vite blocks others as a
+    // DNS-rebinding protection). Add the public demo domain.
+    allowedHosts: ['resqnet.space', '.resqnet.space'],
     // Proxy API calls to the FastAPI backend during development.
     // Inside Docker this points at the backend service (see docker-compose).
     proxy: {
