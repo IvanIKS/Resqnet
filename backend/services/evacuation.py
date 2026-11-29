@@ -12,7 +12,7 @@ from geoalchemy2 import Geography
 from sqlalchemy import cast, exists, func, or_, select, union_all
 from sqlalchemy.orm import Session
 
-from models import SRID, DisasterArea, EvacuationPoint, Road, road_end1_connections, road_end2_connections
+from models import SRID, DisasterArea, EvacuationPoint, Road, operational_areas, road_end1_connections, road_end2_connections
 from service.ingestion_flood import _require_aware, valid_at
 from services.road_status import RouteStatus, SegmentStatus, StatusReason, road_statuses
 
@@ -91,6 +91,7 @@ def find_shortest_road_path(
 def _in_hazard(geom, at: datetime):
     """Same water test as the live map's in_danger: current or untimed, boundary included."""
     return exists().where(
+        operational_areas(),
         or_(valid_at(DisasterArea, at), DisasterArea.observed_at.is_(None)),
         func.ST_Intersects(DisasterArea.area, geom),
     )

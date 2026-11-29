@@ -80,6 +80,32 @@ def test_flooded_road_village_and_evacuation_point(postgis_client):
     assert body["summary"]["roads_flooded"] == 1
 
 
+def test_simulated_flood_is_drawn_but_never_operational(postgis_client):
+    client = postgis_client
+    add_roads_and_village()
+    # Same polygon that, as a real flood, closes road 1 and affects the village.
+    d = client.post("/disaster", json={"name": "Scenario", "disaster_type": 1})
+    a = client.post("/disasterArea", json={
+        "name": "sim", "disaster_id": d.json()["id"], "area": WATER,
+        "kind": "simulated_flood", "source": "FloodLab Rapid 0.1 (scenario)",
+    })
+    assert a.status_code == 201, a.text
+    client.post("/evacuation-point", json={"name": "school", "geom": "POINT(26.05 48.25)"})
+
+    body = client.get("/api/map/live").json()
+    areas = by_kind(body, "disaster_area")
+    # Drawn, and clearly flagged as a scenario.
+    assert len(areas) == 1 and areas[0]["properties"]["simulated"] is True
+    assert areas[0]["properties"]["source"] == "FloodLab Rapid 0.1 (scenario)"
+    # Inert everywhere operational.
+    assert body["summary"]["disaster_areas"] == 0
+    assert body["summary"]["simulated_areas"] == 1
+    assert body["summary"]["roads_flooded"] == 0
+    assert body["summary"]["people_affected"] == 0
+    assert all(not r["properties"]["flooded"] for r in by_kind(body, "road"))
+    assert all(not p["properties"]["in_danger"] for p in by_kind(body, "evacuation_point"))
+
+
 def test_at_replays_time(postgis_client):
     client = postgis_client
     add_roads_and_village()

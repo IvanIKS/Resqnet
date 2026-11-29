@@ -1,6 +1,6 @@
 """Routes for disasters and their affected areas."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -96,6 +96,12 @@ def create_disaster_area(payload: DisasterAreaIn, session: Session = Depends(get
         name=payload.name,
         disaster_id=payload.disaster_id,
         area=area,
+        kind=payload.kind,
+        source=payload.source,
+        product=payload.product,
+        observed_at=payload.observed_at,
+        valid_until=payload.valid_until,
+        ingested_at=datetime.now(timezone.utc),
     )
     session.add(disaster_area)
     session.commit()

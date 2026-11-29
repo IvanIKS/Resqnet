@@ -17,7 +17,7 @@ from geoalchemy2 import Geography
 from sqlalchemy import and_, cast, func, or_, select
 from sqlalchemy.orm import Session
 
-from models import Disaster, DisasterArea, Settlement
+from models import Disaster, DisasterArea, Settlement, operational_areas
 
 METHOD = "settlement_population_by_area"
 
@@ -33,6 +33,7 @@ def _share(zone_geom):
 def _current_zones(disaster_id: int, at: datetime):
     naive = at.astimezone(timezone.utc).replace(tzinfo=None)
     return and_(
+        operational_areas(),  # a simulated scenario never counts toward people affected
         DisasterArea.disaster_id == disaster_id,
         or_(
             and_(DisasterArea.observed_at.is_not(None),
