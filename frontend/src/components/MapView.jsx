@@ -89,7 +89,10 @@ function popupText(p) {
 }
 
 function onEachFeature(feature, layer) {
-  layer.bindPopup(popupText(feature.properties))
+  // Leaflet renders string popups as HTML; a text node keeps API data inert.
+  const el = document.createElement('div')
+  el.textContent = popupText(feature.properties)
+  layer.bindPopup(el)
 }
 
 function bboxOf(map) {
